@@ -1,116 +1,268 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Открыть в браузере</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="./assets/css/config.css">
+  <link rel="stylesheet" href="./assets/css/reset.css">  
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <title>TikDate | Чат</title>
+  <style>
+    :root {
+      --primary-color: #fe2c55;
+      --bg-blur: rgba(255, 255, 255, 0.8);
+    }
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Poppins', sans-serif;
-            height: 100vh;
-            text-align: center;
-            background: linear-gradient(135deg, #1a202c, #4a1d96, #5b21b6);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
+    #chat-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: none;
+      align-items: center; justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-        .ios-container {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
+    .chat-window {
+      width: 92%; max-width: 360px;
+      max-height: 85vh;
+      background: #ffffff;
+      border-radius: 28px;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
 
-        h2 {
-            font-size: 26px;
-            font-weight: 600;
-            animation: pulse 2s infinite;
-            margin: 10px 0;
-        }
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f1f2;
+      display: flex; align-items: center;
+      background: #fff;
+    }
 
-        p {
-            font-size: 18px;
-            margin: 10px 0;
-        }
+    .chat-avatar-wrapper {
+      position: relative;
+      margin-right: 12px;
+    }
 
-        .highlight {
-            color: #e0c3fc;
-            font-weight: bold;
-        }
+    .chat-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--primary-color);
+    }
 
-        .fingerprint {
-            width: 160px;
-            margin-top: 20px;
-            border-radius: 12px;
-            animation: pulse 1.5s infinite;
-        }
+    .online-badge {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      width: 12px; height: 12px;
+      background: #4caf50;
+      border: 2px solid #fff;
+      border-radius: 50%;
+    }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
+    .chat-name {
+      font-weight: 700; font-size: 17px;
+      color: #161823; margin-bottom: 2px;
+    }
 
-        .ios-container { box-sizing:border-box; width:100%; max-height:100%; overflow:auto; padding:20px; }
-        .guide { box-sizing:border-box; width:min(100%,420px); margin:auto; padding:24px 20px; border:1px solid #ffffff30; border-radius:26px; background:#17132de8; box-shadow:0 18px 60px #0004; font-family:system-ui,sans-serif; }
-        .browser-icon { font-size:36px; color:#c4b5fd; }
-        .guide h1 { font-size:25px; line-height:1.2; margin:10px 0; }
-        .guide p { font-size:15px; line-height:1.5; color:#ddd6fe; }
-        .step { display:flex; gap:12px; text-align:start; align-items:flex-start; margin:14px 0; padding:14px; background:#ffffff0d; border-radius:16px; }
-        .step > div { flex:1; min-width:0; }
-        .number { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#a78bfa; color:#21133d; font-weight:800; }
-        .demo { margin-top:12px; padding:12px; border-radius:10px; background:#f4f0ff; color:#241b38; font-size:14px; font-weight:600; }
-        .menu-demo { text-align:end; font-size:24px; line-height:1; }
-        .menu-demo span { display:inline-block; border:2px solid #7c3aed; border-radius:10px; padding:5px 9px; }
-        .guide .note { font-size:13px; }
-        .continue { display:block; padding:14px; border-radius:13px; background:#a78bfa; color:#21133d; font-weight:700; text-decoration:none; }
-    </style>
+    .chat-status-text {
+      font-size: 13px; color: #4caf50; font-weight: 500;
+    }
+
+    .chat-messages {
+      flex: 1; padding: 20px;
+      overflow-y: auto;
+      background: #f8f8f9;
+      display: flex; flex-direction: column;
+    }
+
+    .msg {
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border-bottom-left-radius: 4px;
+      margin-bottom: 14px;
+      max-width: 85%;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #161823;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      align-self: flex-start;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .typing-indicator {
+      font-size: 13px; color: var(--primary-color);
+      font-weight: 600; margin-bottom: 15px;
+      display: none; align-items: center;
+    }
+
+    .dot-flashing {
+      position: relative; width: 6px; height: 6px;
+      border-radius: 50%; background-color: var(--primary-color);
+      margin-left: 10px;
+      animation: dot-flashing 1s infinite linear alternate;
+    }
+
+    @keyframes dot-flashing { from { opacity: 1; } to { opacity: 0.2; } }
+
+    .lock-block {
+      background: #fff;
+      padding: 24px 20px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      border-top: 1px solid #f1f1f2;
+    }
+
+    .lock-icon-img { width: 44px; margin-bottom: 12px; }
+
+    .lock-title {
+      font-weight: 800; font-size: 19px;
+      margin-bottom: 8px; color: #161823;
+    }
+
+    .lock-text {
+      font-size: 14px; color: #5e6066;
+      margin-bottom: 20px; line-height: 1.5;
+    }
+
+    .verify-btn {
+      background: var(--primary-color);
+      color: #fff; width: 100%;
+      padding: 16px;
+      text-decoration: none;
+      border-radius: 14px;
+      font-weight: 700; font-size: 16px;
+      display: block;
+      transition: transform 0.2s;
+      box-shadow: 0 8px 20px rgba(254, 44, 85, 0.3);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    /* Скрываем старый контент когда чат активен */
+    .chat-active main, .chat-active aside, .chat-active footer {
+      filter: blur(4px);
+    }
+  </style>
 </head>
-<body>
-    <div class="ios-container" id="iosContainer">
-      <div class="guide" id="guide">
-        <div class="browser-icon" aria-hidden="true">◎</div>
-        <h1 id="heading"></h1><p id="intro"></p>
-        <div class="step"><span class="number">1</span><div><strong id="step1"></strong><div class="demo menu-demo"><span>•••</span></div></div></div>
-        <div class="step"><span class="number">2</span><div><strong id="step2"></strong><div class="demo"><span aria-hidden="true">↗</span> <span id="menuLabel"></span></div></div></div>
-        <p class="note" id="note"></p>
-        <a class="continue" id="continue" href="https://stripw.top/click?o=2&amp;a=8146&amp;sub_id2=S2"></a>
+<body class="overlay">
+
+  <div class="preloader active" id="preloader">
+    <div class="preloader__wrapper">
+      <img src="./assets/images/preloader/emoji.png" alt="Emoji" class="emoji">
+      <p class="preloader__text">Загрузка профиля...</p>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="logo">TikDate</div>
+    <ul class="menu"><li>Following</li><li class="active">For you</li></ul>
+  </header>
+
+  <main class="main">
+    <div class="video">
+      <video src="./assets/files/video.mp4" loop playsinline autoplay muted style="width:100%; height:100%; object-fit:cover;"></video>
+    </div>
+  </main>
+
+  <div id="chat-overlay">
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="chat-avatar-wrapper">
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="chat-avatar">
+          <div class="online-badge"></div>
+        </div>
+        <div>
+          <div class="chat-name">Мария</div>
+          <div class="chat-status-text">В сети</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div id="typing" class="typing-indicator">
+          Мария печатает
+          <div class="dot-flashing"></div>
+        </div>
+      </div>
+
+      <div id="lock-container" class="lock-block">
+        <img src="https://cdn-icons-png.flaticon.com/512/2553/2553313.png" class="lock-icon-img" alt="Lock">
+        <div class="lock-title">Чат ограничен</div>
+        <div class="lock-text">
+          Чтобы ответить Марии и увидеть её скрытые фото, подтвердите, что вы реальный человек.
+        </div>
+        <a href="ТВОЯ_ССЫЛКА_ТУТ" class="verify-btn">ПОДТВЕРДИТЬ И ОТВЕТИТЬ</a>
       </div>
     </div>
+  </div>
 
-    <script>
-        const isAndroid = /android/i.test(navigator.userAgent);
-        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  <script>
+    const smartlink = "https://ТВОЯ_ССЫЛКА_ТУТ"; 
+    document.querySelector('.verify-btn').href = smartlink;
 
-        const iosContainer = document.getElementById('iosContainer');
+    async function startChat() {
+      const overlay = document.getElementById('chat-overlay');
+      const container = document.getElementById('chat-messages');
+      const typing = document.getElementById('typing');
+      const lock = document.getElementById('lock-container');
 
-        // Цільовий URL для Android
-        const targetAndroidUrl = "https://stripw.top/click?o=2&a=8146&sub_id2=S2";
-        const chromeIntent = `intent://${targetAndroidUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
+      document.body.classList.add('chat-active');
+      overlay.style.display = 'flex';
 
-        if (isAndroid) {
-            window.location.href = chromeIntent;
-        } else if (isIOS) {
-            iosContainer.style.display = 'flex';
-        }
-    </script>
-    <script>
-    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-      const translations = {"ru": ["Откройте в браузере", "Два простых шага", "Нажмите на три точки в меню приложения.", "Выберите пункт открытия во внешнем браузере.", "Открыть в браузере", "Название и расположение пункта могут отличаться. Если вы уже в браузере, нажмите кнопку ниже.", "Перейти на сайт"], "uk": ["Відкрийте у браузері", "Два прості кроки", "Натисніть на три крапки в меню застосунку.", "Виберіть відкриття у зовнішньому браузері.", "Відкрити у браузері", "Назва й розташування пункту можуть відрізнятися. Якщо ви вже у браузері, натисніть кнопку нижче.", "Перейти на сайт"], "en": ["Open in your browser", "Two simple steps", "Tap the three dots in the app menu.", "Choose the option to open in an external browser.", "Open in browser", "Menu labels and locations may vary. If you are already in a browser, tap below.", "Continue to website"], "kk": ["Браузерде ашыңыз", "Екі қарапайым қадам", "Қолданба мәзіріндегі үш нүктені басыңыз.", "Сыртқы браузерде ашу опциясын таңдаңыз.", "Браузерде ашу", "Мәзір атауы мен орны өзгеше болуы мүмкін. Браузерде болсаңыз, төмендегі түймені басыңыз.", "Сайтқа өту"], "be": ["Адкрыйце ў браўзеры", "Два простыя крокі", "Націсніце на тры кропкі ў меню праграмы.", "Выберыце адкрыццё ў знешнім браўзеры.", "Адкрыць у браўзеры", "Назва і размяшчэнне пункта могуць адрознівацца. Калі вы ўжо ў браўзеры, націсніце кнопку ніжэй.", "Перайсці на сайт"], "uz": ["Brauzerda oching", "Ikki oddiy qadam", "Ilova menyusidagi uch nuqtani bosing.", "Tashqi brauzerda ochish bandini tanlang.", "Brauzerda ochish", "Menyu nomi va joylashuvi farq qilishi mumkin. Brauzerda bo‘lsangiz, pastdagi tugmani bosing.", "Saytga o‘tish"], "de": ["Im Browser öffnen", "Zwei einfache Schritte", "Tippen Sie auf die drei Punkte im App-Menü.", "Wählen Sie die Option zum Öffnen im externen Browser.", "Im Browser öffnen", "Menübezeichnungen können abweichen. Wenn Sie bereits im Browser sind, tippen Sie unten.", "Zur Website"], "pl": ["Otwórz w przeglądarce", "Dwa proste kroki", "Dotknij trzech kropek w menu aplikacji.", "Wybierz opcję otwarcia w zewnętrznej przeglądarce.", "Otwórz w przeglądarce", "Nazwy i położenie opcji mogą się różnić. Jeśli jesteś już w przeglądarce, kliknij poniżej.", "Przejdź do strony"], "es": ["Abrir en el navegador", "Dos pasos sencillos", "Toca los tres puntos del menú de la aplicación.", "Elige abrir en un navegador externo.", "Abrir en el navegador", "El nombre y la ubicación pueden variar. Si ya estás en el navegador, pulsa abajo.", "Ir al sitio web"], "fr": ["Ouvrir dans le navigateur", "Deux étapes simples", "Touchez les trois points du menu de l’application.", "Choisissez l’ouverture dans un navigateur externe.", "Ouvrir dans le navigateur", "Le nom et la position peuvent varier. Si vous êtes déjà dans un navigateur, touchez ci-dessous.", "Accéder au site"], "ro": ["Deschide în browser", "Doi pași simpli", "Apasă cele trei puncte din meniul aplicației.", "Alege deschiderea într-un browser extern.", "Deschide în browser", "Denumirea și poziția pot varia. Dacă ești deja în browser, apasă mai jos.", "Accesează site-ul"], "pt": ["Abrir no navegador", "Dois passos simples", "Toque nos três pontos do menu do aplicativo.", "Escolha abrir em um navegador externo.", "Abrir no navegador", "O nome e a posição podem variar. Se já estiver no navegador, toque abaixo.", "Ir para o site"], "it": ["Apri nel browser", "Due semplici passaggi", "Tocca i tre puntini nel menu dell’app.", "Scegli di aprire in un browser esterno.", "Apri nel browser", "Nome e posizione possono variare. Se sei già nel browser, tocca qui sotto.", "Vai al sito"], "tr": ["Tarayıcıda aç", "İki basit adım", "Uygulama menüsündeki üç noktaya dokunun.", "Harici tarayıcıda açma seçeneğini seçin.", "Tarayıcıda aç", "Menü adı ve konumu değişebilir. Zaten tarayıcıdaysanız aşağıya dokunun.", "Siteye git"]};
-      const languages = navigator.languages || [navigator.language || 'en'];
-      const lang = languages.map(x => x.toLowerCase().split('-')[0]).find(x => Object.prototype.hasOwnProperty.call(translations,x)) || 'en';
-      document.documentElement.lang = lang;
-      const labels = translations[lang];
-      document.title = labels[0];
-      ['heading','intro','step1','step2','menuLabel','note','continue'].forEach((id,i) => document.getElementById(id).textContent = labels[i]);
+      let city = "твоего города";
+      try {
+        const res = await fetch('https://ipapi.co/json/');
+        const data = await res.json();
+        if(data.city) city = data.city;
+      } catch(e) {}
+
+      const addMsg = (text, delay) => {
+        return new Promise(resolve => {
+          typing.style.display = 'flex';
+          container.scrollTop = container.scrollHeight;
+          setTimeout(() => {
+            typing.style.display = 'none';
+            const d = document.createElement('div');
+            d.className = 'msg';
+            d.innerHTML = text;
+            container.insertBefore(d, typing);
+            container.scrollTop = container.scrollHeight;
+            resolve();
+          }, delay);
+        });
+      };
+
+      await addMsg(`Привет! 👋 Ты тоже из <b>${city}</b>?`, 1500);
+      await addMsg(`Я тут совсем недавно, ищу с кем пообщаться... Свободен сегодня? 😊`, 2500);
+
+      setTimeout(() => {
+        lock.style.display = 'flex';
+        container.scrollTop = container.scrollHeight;
+      }, 800);
     }
-    </script>
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const pre = document.getElementById('preloader');
+        if(pre) pre.style.display = 'none';
+        startChat();
+      }, 2000);
+    });
+  </script>
 </body>
 </html>
